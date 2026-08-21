@@ -1,8 +1,17 @@
-name: Nightly Dart Docs Build
+name: Build Dart Docs
 
 on:
   schedule:
     - cron: '0 0 * * *'
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - 'src/**'
+      - 'build.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
   workflow_dispatch:
     inputs:
       force_build:
@@ -39,7 +48,10 @@ jobs:
       - name: Check if build should be skipped
         id: should_build
         run: |
-          if [ "${{ inputs.force_build }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "Triggered by push to repository. Proceeding with build."
+            echo "build=true" >> $GITHUB_OUTPUT
+          elif [ "${{ inputs.force_build }}" = "true" ]; then
             echo "Force build requested."
             echo "build=true" >> $GITHUB_OUTPUT
           elif [ -f .last_built_sha ] && [ "$(cat .last_built_sha)" = "${{ steps.check_upstream.outputs.latest_sha }}" ]; then
@@ -60,11 +72,16 @@ jobs:
         if: steps.should_build.outputs.build == 'true'
         run: uv python install 3.11
 
-      - name: Install Pandoc and XeLaTeX
+      - name: Install Pandoc and Typst
         if: steps.should_build.outputs.build == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended texlive-plain-generic
+          sudo apt-get install -y pandoc
+          # Install Typst via official binary release
+          TYPST_VERSION="0.13.0"
+          curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ --strip-components=1 -C /tmp
+          sudo mv /tmp/typst /usr/local/bin/
+          typst --version
 
       - name: Run Build Script
         if: steps.should_build.outputs.build == 'true'

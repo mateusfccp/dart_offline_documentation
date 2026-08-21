@@ -71,10 +71,9 @@ uv run python build.py --help
 
 ## GitHub Actions Workflow
 
-The included `.github/workflows/nightly-build.yml` runs every midnight UTC:
+The included `.github/workflows/nightly-build.yml` runs on push to repository files that affect the build (such as `src/`, `build.py`, or dependencies) as well as every midnight UTC:
 
-1. Fetches the latest commit SHA of `dart-lang/site-www`.
-2. Compares it against the last built commit SHA cached in the repo.
-3. If new changes exist, it triggers `build.py` and creates a GitHub Release
-   tagged `nightly-YYYY-MM-DD`.
-4. If no changes exist, the build step is skipped automatically.
+1. On schedule, it fetches the latest commit SHA of `dart-lang/site-www` and compares it against the cached last-built SHA.
+2. On push to build scripts, templates, filters, styles, or dependencies, a build is triggered immediately.
+3. Builds all three formats (PDF Letter, PDF A4, EPUB) using Pandoc and Typst, and creates/updates a GitHub Release tagged `nightly-YYYY-MM-DD`.
+4. If running on schedule with no new changes upstream, the build step is skipped automatically.
