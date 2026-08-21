@@ -1,0 +1,103 @@
+name: Nightly Dart Docs Build
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: 'Force build even if no new commits are found'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Get latest commit from dart-lang/site-www
+        id: check_upstream
+        run: |
+          LATEST_SHA=$(git ls-remote https://github.com/dart-lang/site-www.git HEAD | awk '{print $1}')
+          echo "latest_sha=$LATEST_SHA" >> $GITHUB_OUTPUT
+          echo "Latest upstream commit SHA: $LATEST_SHA"
+
+      - name: Restore last built commit SHA
+        id: cache_sha
+        uses: actions/cache@v4
+        with:
+          path: .last_built_sha
+          key: upstream-sha-${{ steps.check_upstream.outputs.latest_sha }}
+
+      - name: Check if build should be skipped
+        id: should_build
+        run: |
+          if [ "${{ inputs.force_build }}" = "true" ]; then
+            echo "Force build requested."
+            echo "build=true" >> $GITHUB_OUTPUT
+          elif [ -f .last_built_sha ] && [ "$(cat .last_built_sha)" = "${{ steps.check_upstream.outputs.latest_sha }}" ]; then
+            echo "No changes detected in dart-lang/site-www since last build."
+            echo "build=false" >> $GITHUB_OUTPUT
+          else
+            echo "New changes detected! Proceeding with build."
+            echo "build=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Install uv
+        if: steps.should_build.outputs.build == 'true'
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Setup Python
+        if: steps.should_build.outputs.build == 'true'
+        run: uv python install 3.11
+
+      - name: Install Pandoc and XeLaTeX
+        if: steps.should_build.outputs.build == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended texlive-plain-generic
+
+      - name: Run Build Script
+        if: steps.should_build.outputs.build == 'true'
+        run: |
+          uv sync
+          uv run python build.py
+
+      - name: Generate Release Tag Name
+        if: steps.should_build.outputs.build == 'true'
+        id: tag_name
+        run: |
+          DATE=$(date +'%Y-%m-%d')
+          echo "date=$DATE" >> $GITHUB_OUTPUT
+          echo "tag=nightly-$DATE" >> $GITHUB_OUTPUT
+
+      - name: Create Nightly Release
+        if: steps.should_build.outputs.build == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag_name.outputs.tag }}
+          name: "Dart Documentation Nightly (${{ steps.tag_name.outputs.date }})"
+          body: |
+            Automated nightly build of the official Dart documentation in PDF and EPUB formats.
+            
+            Upstream site-www Commit: `${{ steps.check_upstream.outputs.latest_sha }}`
+          files: |
+            output/dart-docs-letter.pdf
+            output/dart-docs-a4.pdf
+            output/dart-docs.epub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Save built commit SHA
+        if: steps.should_build.outputs.build == 'true'
+        run: |
+          echo "${{ steps.check_upstream.outputs.latest_sha }}" > .last_built_sha

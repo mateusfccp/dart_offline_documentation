@@ -1,0 +1,18 @@
+# Python bytecode & cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# OS files
+.DS_Store
+**/.DS_Store
+
+# Build & cache directories
+.cache/
+build/
+dist/
+output/
+site-www/
+.venv/

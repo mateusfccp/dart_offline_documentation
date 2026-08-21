@@ -1,0 +1,171 @@
+/* Custom Styling for EPUB Callouts, Code Blocks, and Typography */
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.callout {
+    padding: 1em 1.2em;
+    margin: 1.5em 0;
+    border-left: 4px solid #007bff;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.callout-tip, .callout-recommend {
+    border-left-color: #28a745;
+    background-color: #e8f5e9;
+}
+
+.callout-note, .callout-info, .callout-flutter-note, .callout-version-note {
+    border-left-color: #0175C2; /* Dart primary blue */
+    background-color: #e3f2fd;
+}
+
+.callout-warning, .callout-experimental {
+    border-left-color: #ff9800;
+    background-color: #fffde7;
+}
+
+.callout-important, .callout-caution {
+    border-left-color: #dc3545;
+    background-color: #ffebee;
+}
+
+.callout-secondary {
+    border-left-color: #6c757d;
+    background-color: #f8f9fa;
+}
+
+code {
+    background-color: #f1f3f5;
+    color: #24292e;
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+
+pre, pre code, div.sourceCode {
+    background-color: #f8f9fa !important;
+    color: #24292e !important;
+    padding: 0.8em !important;
+    border-radius: 6px;
+    white-space: pre-wrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    line-height: 1.45 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+
+.code-container {
+    margin: 1.2em 0;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background-color: #fcfcfc;
+    overflow: hidden;
+}
+
+.code-title {
+    background-color: #f6f8fa;
+    color: #24292e;
+    font-size: 0.88em;
+    font-weight: bold;
+    padding: 0.45em 0.85em;
+    border-bottom: 1px solid #d0d7de;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.code-container div.sourceCode {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    padding: 0.6em 0 !important;
+}
+
+.code-lang {
+    float: right;
+    font-size: 0.78em;
+    color: #57606a;
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-weight: normal;
+}
+
+.line-highlight {
+    background-color: #edf3fc !important;
+    border-left: 3px solid #0175c2 !important;
+    display: block !important;
+    padding-left: calc(0.85em - 3px) !important;
+    padding-right: 0.85em !important;
+    margin: 0 !important;
+}
+
+/* Code Excerpt Highlight Styling */
+mark.code-highlight, mark, code mark, pre mark {
+    background-color: #fff3cd !important;
+    color: #1b1f23 !important;
+    padding: 0 2px !important;
+    border-radius: 2px !important;
+    font-weight: bold !important;
+    line-height: inherit !important;
+    display: inline !important;
+}
+
+/* Syntax Highlighting Colors for EPUB Readers */
+code span, div.sourceCode span { color: #24292e !important; }
+code span.kw, div.sourceCode span.kw { color: #d73a49 !important; font-weight: bold; } /* Keyword */
+code span.dt, div.sourceCode span.dt { color: #6f42c1 !important; } /* DataType */
+code span.st, div.sourceCode span.st { color: #032f62 !important; } /* String */
+code span.co, div.sourceCode span.co { color: #6a737d !important; font-style: italic; } /* Comment */
+code span.ot, div.sourceCode span.ot { color: #005cc5 !important; } /* Other */
+code span.al, div.sourceCode span.al { color: #d73a49 !important; font-weight: bold; } /* Alert */
+code span.fu, div.sourceCode span.fu { color: #6f42c1 !important; } /* Function */
+code span.er, div.sourceCode span.er { color: #d73a49 !important; } /* Error */
+code span.wa, div.sourceCode span.wa { color: #e36209 !important; font-weight: bold; } /* Warning */
+code span.cn, div.sourceCode span.cn { color: #005cc5 !important; } /* Constant */
+code span.sc, div.sourceCode span.sc { color: #005cc5 !important; } /* SpecialChar */
+code span.dv, div.sourceCode span.dv { color: #005cc5 !important; } /* DecVal */
+code span.bn, div.sourceCode span.bn { color: #005cc5 !important; } /* BaseN */
+code span.fl, div.sourceCode span.fl { color: #005cc5 !important; } /* Float */
+code span.ch, div.sourceCode span.ch { color: #032f62 !important; } /* Char */
+code span.bu, div.sourceCode span.bu { color: #005cc5 !important; } /* BuiltIn */
+code span.ex, div.sourceCode span.ex { color: #6f42c1 !important; } /* Extension */
+code span.pp, div.sourceCode span.pp { color: #d73a49 !important; } /* Preprocessor */
+code span.at, div.sourceCode span.at { color: #6f42c1 !important; } /* Attribute */
+code span.in, div.sourceCode span.in { color: #6a737d !important; } /* Information */
+code span.va, div.sourceCode span.va { color: #e36209 !important; } /* Variable */
+code span.op, div.sourceCode span.op { color: #d73a49 !important; } /* Operator */
+
+/* EPUB Table Styling */
+table {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 1.5em 0 !important;
+    font-size: 0.88em !important;
+    table-layout: auto !important;
+}
+
+th, td {
+    padding: 8px 10px !important;
+    text-align: left !important;
+    vertical-align: top !important;
+    border-bottom: 1px solid #e1e4e8 !important;
+    word-break: normal !important;
+    hyphens: none !important;
+    -webkit-hyphens: none !important;
+}
+
+th {
+    background-color: #f6f8fa !important;
+    font-weight: bold !important;
+    color: #1b1f23 !important;
+    border-bottom: 2.5pt solid #0175c2 !important;
+}
+
+tr:nth-child(even) {
+    background-color: #fcfcfc;
+}
