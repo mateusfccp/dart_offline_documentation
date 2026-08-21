@@ -75,8 +75,12 @@ jobs:
       - name: Install Pandoc and Typst
         if: steps.should_build.outputs.build == 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y pandoc
+          # Install modern Pandoc (Ubuntu 24.04 apt has older 3.1.3 with Typst bugs)
+          PANDOC_VERSION="3.6.3"
+          curl -fsSL "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb" -o /tmp/pandoc.deb
+          sudo dpkg -i /tmp/pandoc.deb
+          pandoc --version
+
           # Install Typst via official binary release
           TYPST_VERSION="0.13.0"
           curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ --strip-components=1 -C /tmp
