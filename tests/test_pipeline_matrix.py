@@ -37,6 +37,7 @@ class TestPipelineMatrix(unittest.TestCase):
             "## Intro {#doc-intro}\n\n"
             "* [Package](https://pub.dev/packages/characters)\n"
             "* [Language Tour](#doc-language)\n"
+            "* [`$DART_DATA_HOME/install/bin` directory](#doc-intro)\n"
             "* Follow @dart_lang\n\n"
             "::: {.callout .callout-tip}\n**Tip** Use this!\n:::\n\n"
             '```{.dart title="bin/cli.dart" highlightLines="1,4"}\n'
@@ -52,6 +53,10 @@ class TestPipelineMatrix(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Pandoc failed: {res.stderr}")
         self.assertIn('#link("https://pub.dev/packages/characters")', res.stdout)
         self.assertIn("#link(<doc-language>)", res.stdout)
+        self.assertIn(
+            "#link(<doc-intro>)[\\$DART\\_DATA\\_HOME/install/bin directory ]",
+            res.stdout,
+        )
         self.assertIn("\\@dart_lang", res.stdout)
         self.assertIn('#callout(kind: "tip"', res.stdout)
         self.assertIn(

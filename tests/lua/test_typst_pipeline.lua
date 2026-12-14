@@ -66,16 +66,31 @@ function M.run(assert_equal, assert_contains)
   local link_at_res = typst_links.process_link(link_at)
   assert_contains(link_at_res.text, "\\@dart\\_lang", "Typst link escapes @ handle")
 
+  local link_special = pandoc.Link(
+    { pandoc.Code("$DART_DATA_HOME/install/bin"), pandoc.Space(), pandoc.Str("directory <path>") },
+    "#add-installed-tools-to-your-path"
+  )
+  local link_special_res = typst_links.process_link(link_special)
+  assert_contains(
+    link_special_res.text,
+    "#link(<add-installed-tools-to-your-path>)[\\$DART\\_DATA\\_HOME/install/bin directory \\<path\\> ]",
+    "Typst link escapes $, _, <, and >"
+  )
+
   -- 5. Test Typst internal label links
   local link_internal = pandoc.Link(pandoc.Str("Variables"), "#doc-language-variables")
   local link_int_res = typst_links.process_link(link_internal)
   assert_contains(link_int_res.text, "#link(<doc-language-variables>)[Variables ]", "Typst link generates <label> reference")
 
-  -- 6. Test Typst escapes for plain strings (@)
+  -- 6. Test Typst escapes for plain strings (@ and special chars)
   local str_elem = pandoc.Str("info@dart.dev")
   local str_res = typst_escapes.process_str(str_elem)
   assert_equal(str_res.t, "RawInline", "Typst Str with @ returns RawInline")
   assert_contains(str_res.text, "info\\@dart.dev", "Typst Str escapes @")
+
+  local str_special = pandoc.Str("$pkg@<ver>")
+  local str_special_res = typst_escapes.process_str(str_special)
+  assert_contains(str_special_res.text, "\\$pkg\\@\\<ver\\>", "Typst Str with @ escapes $, <, and >")
 
   -- 7. Test Typst tables colspec reset & cell walking
   local table_elem = {

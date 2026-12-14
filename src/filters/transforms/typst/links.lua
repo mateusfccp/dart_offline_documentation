@@ -12,12 +12,17 @@ function M.process_link(l, seen_ids)
 
   -- Escape Typst markup special characters in text
   text = text:gsub("\\", "\\\\")
+  text = text:gsub("%$", "\\$")
+  text = text:gsub("<", "\\<"):gsub(">", "\\>")
   text = text:gsub("@", "\\@")
   text = text:gsub("%[", "\\["):gsub("%]", "\\]")
   text = text:gsub("_", "\\_")
   text = text:gsub("%*", "\\*")
   text = text:gsub("#", "\\#")
+  text = text:gsub("`", "\\`")
+  text = text:gsub("~", "\\~")
   text = text:gsub("//", "\\/\\/")
+  text = text:gsub("/%*", "\\/\\*")
 
   -- Internal label anchor link (e.g. #doc-language-variables)
   if target:sub(1, 1) == "#" then

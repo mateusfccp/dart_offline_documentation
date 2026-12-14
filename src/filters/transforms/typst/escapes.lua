@@ -3,10 +3,24 @@
 
 local M = {}
 
+local function escape_typst_raw_inline(txt)
+  txt = txt:gsub("\\", "\\\\")
+  txt = txt:gsub("%$", "\\$")
+  txt = txt:gsub("<", "\\<"):gsub(">", "\\>")
+  txt = txt:gsub("@", "\\@")
+  txt = txt:gsub("%[", "\\["):gsub("%]", "\\]")
+  txt = txt:gsub("%*", "\\*")
+  txt = txt:gsub("#", "\\#")
+  txt = txt:gsub("`", "\\`")
+  txt = txt:gsub("~", "\\~")
+  txt = txt:gsub("//", "\\/\\/")
+  txt = txt:gsub("/%*", "\\/\\*")
+  return txt
+end
+
 function M.process_str(s)
   if s.text and s.text:find("@") then
-    local txt = s.text:gsub("@", "\\@")
-    return pandoc.RawInline("typst", txt)
+    return pandoc.RawInline("typst", escape_typst_raw_inline(s.text))
   end
   return s
 end
@@ -23,8 +37,7 @@ function M.process_cite(c)
   if not text or text == "" then
     text = pandoc.utils.stringify(c)
   end
-  text = text:gsub("@", "\\@")
-  return pandoc.RawInline("typst", text)
+  return pandoc.RawInline("typst", escape_typst_raw_inline(text))
 end
 
 function M.process_note(n)
