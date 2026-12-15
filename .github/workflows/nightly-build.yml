@@ -29,7 +29,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Get latest commit from dart-lang/site-www
         id: check_upstream
@@ -40,7 +40,7 @@ jobs:
 
       - name: Restore last built commit SHA
         id: cache_sha
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .last_built_sha
           key: upstream-sha-${{ steps.check_upstream.outputs.latest_sha }}
@@ -64,19 +64,19 @@ jobs:
 
       - name: Install uv
         if: steps.should_build.outputs.build == 'true'
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
 
       - name: Setup Python
         if: steps.should_build.outputs.build == 'true'
-        run: uv python install 3.11
+        run: uv python install 3.13
 
       - name: Install Pandoc and Typst
         if: steps.should_build.outputs.build == 'true'
         run: |
           # Install modern Pandoc (Ubuntu 24.04 apt has older 3.1.3 with Typst bugs)
-          PANDOC_VERSION="3.10.2"
+          PANDOC_VERSION="3.14"
           curl -fsSL "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb" -o /tmp/pandoc.deb
           sudo dpkg -i /tmp/pandoc.deb
           pandoc --version
@@ -103,7 +103,7 @@ jobs:
 
       - name: Create Nightly Release
         if: steps.should_build.outputs.build == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.tag_name.outputs.tag }}
           name: "Dart Documentation Nightly (${{ steps.tag_name.outputs.date }})"

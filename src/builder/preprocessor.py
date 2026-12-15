@@ -377,9 +377,10 @@ def convert_web_components(content: str) -> str:
         )
 
         def replace_summary_card(match):
+            import yaml
+
             body = match.group(1)
             try:
-                import yaml
                 data = yaml.safe_load(body)
                 if not isinstance(data, dict):
                     return ""
@@ -402,7 +403,7 @@ def convert_web_components(content: str) -> str:
                     else:
                         lines.append(f"- {item_title}")
                 return "\n\n" + "\n".join(lines) + "\n\n"
-            except Exception:
+            except (yaml.YAMLError, TypeError, ValueError, KeyError, AttributeError):
                 return ""
 
         text = re.sub(

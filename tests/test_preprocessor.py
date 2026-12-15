@@ -91,18 +91,48 @@ class TestPreprocessor(unittest.TestCase):
         self.assertNotIn("logo-dark.png", converted)
 
     def test_adjust_image_paths(self):
+        import tempfile
         from pathlib import Path
 
         from src.builder.preprocessor import adjust_image_paths
 
         repo_root = Path(__file__).parent.parent.resolve()
-        content_root = repo_root / "src"
-        content = "![Logo](/assets/img/logo_lockup_dart_horizontal.png) ![Remote](https://example.com/logo.png)"
-        adjusted = adjust_image_paths(content, content_root, repo_root)
-        self.assertIn(
-            "![Logo](output/assets/logo_lockup_dart_horizontal.png)", adjusted
-        )
-        self.assertIn("*Remote*", adjusted)
+        output_assets_dir = repo_root / "output" / "assets"
+        test_asset_names = ["test_logo_isolated.png", "test_local_diagram.png"]
+
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                fake_site_www = Path(tmpdir) / "site-www"
+                content_root = fake_site_www / "src" / "content"
+                doc_dir = content_root / "language"
+                doc_dir.mkdir(parents=True)
+                file_path = doc_dir / "tour.md"
+
+                assets_img_dir = fake_site_www / "site" / "web" / "assets" / "img"
+                assets_img_dir.mkdir(parents=True)
+                (assets_img_dir / "test_logo_isolated.png").write_bytes(b"PNGDATA")
+                (doc_dir / "test_local_diagram.png").write_bytes(b"PNGDATA")
+
+                content = (
+                    "![Logo](/assets/img/test_logo_isolated.png) "
+                    "![Diagram](test_local_diagram.png) "
+                    "![Remote](https://example.com/logo.png) "
+                    "![Missing](/assets/img/nonexistent_asset.png)"
+                )
+                adjusted = adjust_image_paths(content, file_path, content_root)
+                self.assertIn(
+                    "![Logo](output/assets/test_logo_isolated.png)", adjusted
+                )
+                self.assertIn(
+                    "![Diagram](output/assets/test_local_diagram.png)", adjusted
+                )
+                self.assertIn("*Remote*", adjusted)
+                self.assertIn("*Missing*", adjusted)
+        finally:
+            for name in test_asset_names:
+                copied = output_assets_dir / name
+                if copied.exists():
+                    copied.unlink()
 
 
 if __name__ == "__main__":
